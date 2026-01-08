@@ -1,0 +1,32 @@
+services:
+  server:
+    build: ./server
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    depends_on:
+      - mongo
+
+  client:
+    build: ./client
+    ports:
+      - "3001:5173"
+    volumes:
+      - ./client:/app
+      - /app/node_modules   # 👈 CRITICAL: prevents Windows node_modules override
+    depends_on:
+      - server
+
+  mongo:
+    image: mongo:6
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:
