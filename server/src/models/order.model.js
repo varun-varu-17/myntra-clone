@@ -12,7 +12,7 @@ const orderSchema = new mongoose.Schema(
       {
         productId: {
           type: mongoose.Schema.Types.ObjectId,
-          ref: "Product",   // 🔥 THIS IS REQUIRED
+          ref: "Product",
           required: true,
         },
         qty: {
@@ -37,12 +37,13 @@ const orderSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["CARD", "COD"],
+      enum: ["COD", "CARD", "UPI", "ONLINE"],
       required: true,
     },
 
     paymentStatus: {
       type: String,
+      enum: ["SUCCESS", "FAILED", "PENDING"],
       default: "SUCCESS",
     },
 

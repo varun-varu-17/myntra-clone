@@ -3,56 +3,151 @@ import {
   Typography,
   Paper,
   Divider,
+  Stack,
+  Chip,
 } from "@mui/material";
-import { useEffect, useState } from "react";
 import axios from "../../api/axios";
+import { useEffect, useState } from "react";
+
+const statusColor = (status) => {
+  switch (status) {
+    case "DELIVERED":
+      return "success";
+    case "SHIPPED":
+      return "info";
+    default:
+      return "warning";
+  }
+};
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    axios.get("/orders/my").then(res => setOrders(res.data));
+    axios.get("/orders/my").then((res) => setOrders(res.data));
   }, []);
 
-  if (orders.length === 0) {
+  /* ---------------- EMPTY STATE ---------------- */
+
+  if (!orders.length) {
     return (
-      <Box p={4} textAlign="center">
-        <Typography variant="h6">No orders yet</Typography>
-        <Typography color="text.secondary">
-          You haven’t placed any orders
+      <Box
+        height="70vh"
+        display="flex"
+        flexDirection="column"
+        justifyContent="center"
+        alignItems="center"
+      >
+        <Typography variant="h6" fontWeight={700}>
+          No Orders Yet 🛍️
+        </Typography>
+        <Typography color="text.secondary" mt={1}>
+          Your orders will appear here once you shop
         </Typography>
       </Box>
     );
   }
 
+  /* ---------------- UI ---------------- */
+
   return (
-    <Box p={3} maxWidth={900} mx="auto">
-      <Typography variant="h6" mb={2}>
+    <Box maxWidth={900} mx="auto" p={3}>
+      <Typography
+        variant="h5"
+        fontWeight={800}
+        mb={3}
+      >
         My Orders
       </Typography>
 
-      {orders.map(order => (
-        <Paper key={order._id} sx={{ p: 2, mb: 2 }}>
-          <Typography fontWeight={600}>
-            Order ID: {order._id.slice(-6)}
-          </Typography>
+      {orders.map((order) => (
+        <Paper
+          key={order._id}
+          elevation={3}
+          sx={{
+            p: 3,
+            mb: 3,
+            borderRadius: 3,
+            background:
+              "linear-gradient(180deg, #ffffff, #fafafa)",
+          }}
+        >
+          {/* HEADER */}
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+          >
+            <Box>
+              <Typography fontWeight={700}>
+                Order #{order._id.slice(-6)}
+              </Typography>
+              <Typography
+                fontSize={13}
+                color="text.secondary"
+              >
+                Placed on{" "}
+                {new Date(order.createdAt).toDateString()}
+              </Typography>
+            </Box>
 
-          <Typography color="text.secondary">
-            Date: {new Date(order.createdAt).toDateString()}
-          </Typography>
+            <Chip
+              label={order.orderStatus}
+              color={statusColor(order.orderStatus)}
+              sx={{
+                fontWeight: 700,
+                px: 1,
+              }}
+            />
+          </Stack>
 
-          <Divider sx={{ my: 1 }} />
+          <Divider sx={{ my: 2 }} />
 
-          <Typography>
-            Items: {order.products.length}
-          </Typography>
-          <Typography fontWeight={700}>
-            Total: ₹{order.totalAmount}
-          </Typography>
+          {/* ITEMS */}
+          <Stack spacing={1.2}>
+            {order.items.map((item) => (
+              <Stack
+                key={item._id}
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+              >
+                <Box>
+                  <Typography fontWeight={600}>
+                    {item.productId?.title}
+                  </Typography>
+                  <Typography
+                    fontSize={13}
+                    color="text.secondary"
+                  >
+                    Qty: {item.qty}
+                  </Typography>
+                </Box>
 
-          <Typography color="primary">
-            Status: {order.orderStatus}
-          </Typography>
+                <Typography fontWeight={700}>
+                  ₹{item.productId?.price * item.qty}
+                </Typography>
+              </Stack>
+            ))}
+          </Stack>
+
+          <Divider sx={{ my: 2 }} />
+
+          {/* FOOTER */}
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+          >
+            <Typography fontWeight={800} fontSize={16}>
+              Total: ₹{order.totalAmount}
+            </Typography>
+
+            <Typography fontSize={14}>
+              Payment:{" "}
+              <b>{order.paymentMethod}</b>
+            </Typography>
+          </Stack>
         </Paper>
       ))}
     </Box>

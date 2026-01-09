@@ -13,6 +13,7 @@ import Products from "../pages/user/Products";
 import ProductDetails from "../pages/user/ProductDetails";
 import Cart from "../pages/user/Cart";
 import Orders from "../pages/user/Orders";
+import DummyRazorpay from "../pages/user/DummyRazorpay";
 
 // SELLER
 import SellerDashboard from "../pages/seller/SellerDashboard";
@@ -138,6 +139,15 @@ export default function AppRoutes() {
                 element={
                     <ProtectedRoute roles={["USER"]}>
                         <CheckoutPayment />
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route
+                path="/checkout/razorpay"
+                element={
+                    <ProtectedRoute roles={["USER"]}>
+                        <DummyRazorpay />
                     </ProtectedRoute>
                 }
             />

@@ -28,6 +28,9 @@ export default function Navbar() {
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
 
+  console.log(cartCount);
+  
+
   const role = user?.role;
 
   const [anchorEl, setAnchorEl] = useState(null);

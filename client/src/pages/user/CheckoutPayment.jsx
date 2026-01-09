@@ -1,46 +1,47 @@
 import {
-  Box,
-  Paper,
-  Typography,
-  Button,
+  Box, Paper, Typography, Button, RadioGroup,
+  FormControlLabel, Radio
 } from "@mui/material";
 import axios from "../../api/axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { useCart } from "../../context/CartContext";
+
 
 export default function CheckoutPayment() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const total = location.state?.total;
+  const [method, setMethod] = useState("ONLINE");
+  const { loadCart } = useCart();
 
-  const handlePayNow = async () => {
-    const address = JSON.parse(
-      localStorage.getItem("checkoutAddress")
-    );
+  const address = JSON.parse(localStorage.getItem("checkoutAddress"));
 
-    await axios.post("/orders", {
-      address,
-      paymentMethod: "CARD",
-    });
-
-    localStorage.removeItem("checkoutAddress");
-    navigate("/orders");
+  const handleContinue = async () => {
+    if (method === "COD") {
+      await axios.post("/orders", {
+        paymentMethod: "COD",
+        address,
+      });
+      await loadCart();         
+      navigate("/orders");
+    } else {
+      navigate("/checkout/razorpay", { state: { total } });
+    }
   };
 
   return (
     <Box p={3} maxWidth={500} mx="auto">
-      <Paper sx={{ p: 3, textAlign: "center" }}>
-        <Typography variant="h6" mb={2}>
-          Payment
-        </Typography>
+      <Paper sx={{ p: 3 }}>
+        <Typography variant="h6">Select Payment</Typography>
 
-        <Typography mb={2}>
-          Card details are NOT stored (Demo Payment)
-        </Typography>
+        <RadioGroup value={method} onChange={e => setMethod(e.target.value)}>
+          <FormControlLabel value="ONLINE" control={<Radio />} label="Online Payment" />
+          <FormControlLabel value="COD" control={<Radio />} label="Cash on Delivery" />
+        </RadioGroup>
 
-        <Button
-          fullWidth
-          variant="contained"
-          onClick={handlePayNow}
-        >
-          Pay Now
+        <Button fullWidth variant="contained" onClick={handleContinue}>
+          Continue
         </Button>
       </Paper>
     </Box>

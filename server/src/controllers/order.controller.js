@@ -1,6 +1,45 @@
-import Order from "../models/order.model.js";
 import Cart from "../models/cart.model.js";
-// import Order from "../models/order.model.js";
+import Order from "../models/order.model.js";
+
+export const placeOrder = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { paymentMethod, address } = req.body;
+
+    const cart = await Cart.findOne({ userId }).populate("items.productId");
+
+    if (!cart || cart.items.length === 0) {
+      return res.status(400).json({ message: "Cart is empty" });
+    }
+
+    const totalAmount = cart.items.reduce(
+      (sum, item) => sum + item.productId.price * item.qty,
+      0
+    );
+
+    const order = await Order.create({
+      userId,
+      items: cart.items.map((item) => ({
+        productId: item.productId._id,
+        qty: item.qty,
+      })),
+      totalAmount,
+      address,
+      paymentMethod,
+      paymentStatus: "SUCCESS",
+      orderStatus: "PLACED",
+    });
+
+    // 🔥🔥🔥 DELETE CART COMPLETELY
+    await Cart.deleteOne({ userId });
+
+    res.status(201).json(order);
+  } catch (err) {
+    console.error("Order error:", err);
+    res.status(500).json({ message: "Order failed" });
+  }
+};
+
 
 /* USER: MY ORDERS */
 export const getMyOrders = async (req, res) => {
@@ -38,44 +77,6 @@ export const updateOrderStatus = async (req, res) => {
     { orderStatus: status },
     { new: true }
   );
-
-  res.json(order);
-};
-
-
-export const placeOrder = async (req, res) => {
-  const { address, paymentMethod, paymentStatus, transactionId } = req.body;
-
-  if (!address || !paymentMethod) {
-    return res.status(400).json({ message: "Missing order data" });
-  }
-
-  const cart = await Cart.findOne({ userId: req.user.id }).populate(
-    "items.productId"
-  );
-
-  if (!cart || cart.items.length === 0) {
-    return res.status(400).json({ message: "Cart is empty" });
-  }
-
-  const totalAmount = cart.items.reduce(
-    (sum, i) => sum + i.productId.price * i.qty,
-    0
-  );
-
-  const order = await Order.create({
-    userId: req.user.id,
-    items: cart.items,
-    totalAmount,
-    address,
-    paymentMethod,
-    paymentStatus,
-    transactionId,
-  });
-
-  // 🔥 CLEAR CART AFTER ORDER
-  cart.items = [];
-  await cart.save();
 
   res.json(order);
 };

@@ -9,9 +9,11 @@ import {
   TableBody,
   IconButton,
   Paper,
+  Chip,
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import AddIcon from "@mui/icons-material/Add";
 import { useEffect, useState } from "react";
 import axios from "../../api/axios";
 import { useNavigate } from "react-router-dom";
@@ -36,36 +38,103 @@ export default function SellerProducts() {
   }, []);
 
   return (
-    <Box p={3}>
-      <Box display="flex" justifyContent="space-between" mb={2}>
-        <Typography variant="h5">My Products</Typography>
+    <Box p={4} bgcolor="#f5f6fa" minHeight="100vh">
+      {/* HEADER */}
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        mb={3}
+      >
+        <Box>
+          <Typography variant="h4" fontWeight={800}>
+            My Products
+          </Typography>
+          <Typography color="text.secondary" fontSize={14}>
+            Manage your product listings
+          </Typography>
+        </Box>
+
         <Button
           variant="contained"
+          startIcon={<AddIcon />}
+          sx={{
+            fontWeight: 700,
+            px: 3,
+            py: 1.2,
+            borderRadius: 2,
+          }}
           onClick={() => navigate("/seller/products/new")}
         >
           Add Product
         </Button>
       </Box>
 
-      <Paper>
+      {/* TABLE */}
+      <Paper
+        elevation={4}
+        sx={{
+          borderRadius: 3,
+          overflow: "hidden",
+        }}
+      >
         <Table>
           <TableHead>
-            <TableRow>
-              <TableCell>Title</TableCell>
-              <TableCell>Price</TableCell>
-              <TableCell>Category</TableCell>
-              <TableCell align="right">Actions</TableCell>
+            <TableRow
+              sx={{
+                backgroundColor: "#f0f2f5",
+              }}
+            >
+              <TableCell sx={{ fontWeight: 700 }}>
+                Product
+              </TableCell>
+              <TableCell sx={{ fontWeight: 700 }}>
+                Price
+              </TableCell>
+              <TableCell sx={{ fontWeight: 700 }}>
+                Category
+              </TableCell>
+              <TableCell
+                sx={{ fontWeight: 700 }}
+                align="right"
+              >
+                Actions
+              </TableCell>
             </TableRow>
           </TableHead>
 
           <TableBody>
             {products.map((p) => (
-              <TableRow key={p._id}>
-                <TableCell>{p.title}</TableCell>
-                <TableCell>₹{p.price}</TableCell>
-                <TableCell>{p.category}</TableCell>
+              <TableRow
+                key={p._id}
+                hover
+                sx={{
+                  "&:last-child td": { borderBottom: 0 },
+                }}
+              >
+                <TableCell>
+                  <Typography fontWeight={600}>
+                    {p.title}
+                  </Typography>
+                </TableCell>
+
+                <TableCell>
+                  <Typography fontWeight={700}>
+                    ₹{p.price}
+                  </Typography>
+                </TableCell>
+
+                <TableCell>
+                  <Chip
+                    label={p.category}
+                    size="small"
+                    sx={{ fontWeight: 600 }}
+                  />
+                </TableCell>
+
                 <TableCell align="right">
                   <IconButton
+                    color="primary"
                     onClick={() =>
                       navigate(`/seller/products/${p._id}`)
                     }
@@ -84,6 +153,22 @@ export default function SellerProducts() {
             ))}
           </TableBody>
         </Table>
+
+        {/* EMPTY STATE */}
+        {!products.length && (
+          <Box p={4} textAlign="center">
+            <Typography fontWeight={600}>
+              No products yet 📦
+            </Typography>
+            <Typography
+              color="text.secondary"
+              fontSize={14}
+              mt={1}
+            >
+              Start by adding your first product
+            </Typography>
+          </Box>
+        )}
       </Paper>
     </Box>
   );
