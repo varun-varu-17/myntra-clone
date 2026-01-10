@@ -151,7 +151,7 @@ export default function Register() {
             setForm({ ...form, password: e.target.value })
           }
         />
-
+{/* 
         <TextField
           fullWidth
           select
@@ -165,7 +165,7 @@ export default function Register() {
         >
           <MenuItem value="USER">User</MenuItem>
           <MenuItem value="SELLER">Seller</MenuItem>
-        </TextField>
+        </TextField> */}
 
         <Button
           fullWidth
