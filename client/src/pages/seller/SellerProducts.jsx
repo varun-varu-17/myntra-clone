@@ -10,6 +10,7 @@ import {
   IconButton,
   Paper,
   Chip,
+  Avatar,
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -38,7 +39,7 @@ export default function SellerProducts() {
   }, []);
 
   return (
-    <Box p={4} bgcolor="#f5f6fa" minHeight="100vh">
+    <Box p={4} bgcolor="#f5f6fa" >
       {/* HEADER */}
       <Box
         display="flex"
@@ -63,6 +64,10 @@ export default function SellerProducts() {
             px: 3,
             py: 1.2,
             borderRadius: 2,
+            backgroundColor: "#ff3f6c",
+            "&:hover": {
+              backgroundColor: "#e73362",
+            },
           }}
           onClick={() => navigate("/seller/products/new")}
         >
@@ -80,11 +85,10 @@ export default function SellerProducts() {
       >
         <Table>
           <TableHead>
-            <TableRow
-              sx={{
-                backgroundColor: "#f0f2f5",
-              }}
-            >
+            <TableRow sx={{ backgroundColor: "#f0f2f5" }}>
+              <TableCell sx={{ fontWeight: 700 }}>
+                Image
+              </TableCell>
               <TableCell sx={{ fontWeight: 700 }}>
                 Product
               </TableCell>
@@ -112,18 +116,41 @@ export default function SellerProducts() {
                   "&:last-child td": { borderBottom: 0 },
                 }}
               >
+                {/* IMAGE */}
+                <TableCell>
+                  <Avatar
+                    variant="rounded"
+                    src={p.images?.[0] || ""}
+                    alt={p.title}
+                    sx={{
+                      width: 48,
+                      height: 48,
+                      bgcolor: "#eee",
+                    }}
+                    imgProps={{
+                      onError: (e) => {
+                        e.target.src =
+                          "https://via.placeholder.com/48?text=No+Img";
+                      },
+                    }}
+                  />
+                </TableCell>
+
+                {/* TITLE */}
                 <TableCell>
                   <Typography fontWeight={600}>
                     {p.title}
                   </Typography>
                 </TableCell>
 
+                {/* PRICE */}
                 <TableCell>
                   <Typography fontWeight={700}>
                     ₹{p.price}
                   </Typography>
                 </TableCell>
 
+                {/* CATEGORY */}
                 <TableCell>
                   <Chip
                     label={p.category}
@@ -132,6 +159,7 @@ export default function SellerProducts() {
                   />
                 </TableCell>
 
+                {/* ACTIONS */}
                 <TableCell align="right">
                   <IconButton
                     color="primary"

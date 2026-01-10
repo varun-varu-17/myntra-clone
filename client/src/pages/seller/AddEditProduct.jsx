@@ -22,24 +22,34 @@ export default function AddEditProduct() {
     price: "",
     category: "",
     brand: "",
-    image: "",
+    images: "",
   });
 
   /* ---------------- LOAD PRODUCT (EDIT) ---------------- */
 
   useEffect(() => {
-    if (id) {
-      axios.get(`/seller/products/${id}`).then((res) => {
+    if (!id) return;
+
+    axios
+      .get(`/seller/products/${id}`)
+      .then((res) => {
+        const product = res.data;
+        console.log(res);
+        
         setForm({
-          title: res.data.title || "",
-          price: res.data.price || "",
-          category: res.data.category || "",
-          brand: res.data.brand || "",
-          image: res.data.image || "",
+          title: product.title || "",
+          price: product.price || "",
+          category: product.category || "",
+          brand: product.brand || "",
+          images: product.images?.[0] || "", // ✅ FIX HERE
         });
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("Failed to load product");
       });
-    }
   }, [id]);
+
 
   /* ---------------- VALIDATION ---------------- */
 
@@ -51,7 +61,7 @@ export default function AddEditProduct() {
       err.price = "Enter valid price";
     if (!form.category.trim()) err.category = "Category is required";
     if (!form.brand.trim()) err.brand = "Brand is required";
-    if (!form.image.trim()) err.image = "Image URL is required";
+    if (!form.images.trim()) err.images = "images URL is required";
 
     setErrors(err);
     return Object.keys(err).length === 0;
@@ -171,25 +181,25 @@ export default function AddEditProduct() {
 
           <TextField
             fullWidth
-            label="Image URL"
+            label="images URL"
             margin="normal"
-            value={form.image}
-            error={!!errors.image}
-            helperText={errors.image}
+            value={form.images}
+            error={!!errors.images}
+            helperText={errors.images}
             onChange={(e) =>
-              setForm({ ...form, image: e.target.value })
+              setForm({ ...form, images: e.target.value })
             }
           />
 
-          {/* IMAGE PREVIEW */}
-          {form.image && (
+          {/* images PREVIEW */}
+          {form.images && (
             <Box
               mt={2}
               display="flex"
               justifyContent="center"
             >
               <img
-                src={form.image}
+                src={form.images}
                 alt="preview"
                 style={{
                   height: 120,
@@ -220,8 +230,8 @@ export default function AddEditProduct() {
             {loading
               ? "Saving..."
               : id
-              ? "Update Product"
-              : "Create Product"}
+                ? "Update Product"
+                : "Create Product"}
           </Button>
         </form>
       </Paper>

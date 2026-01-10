@@ -4,7 +4,8 @@ import {
   getSellerProducts,
   getSellerOrders,
   updateProduct,
-  deleteProduct
+  deleteProduct,
+  getSellerProductById
 } from "../controllers/seller.controller.js";
 import { protect, authorize } from "../middlewares/auth.middleware.js";
 
@@ -44,6 +45,8 @@ router.delete(
   authorize("SELLER"),
   deleteProduct
 );
+
+router.get("/products/:id", protect, authorize("SELLER"), getSellerProductById);
 
 
 export default router;

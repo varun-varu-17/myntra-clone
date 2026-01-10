@@ -36,15 +36,20 @@ export const getAdminAnalytics = async (req, res) => {
 
 
 /* GET ALL SELLERS */
-export const getSellers = async (req, res) => {
-  const sellers = await User.find({ role: "SELLER" });
-  res.json(sellers);
-};
+// export const getSellers = async (req, res) => {
+//   const sellers = await User.find({ role: "SELLER" });
+//   res.json(sellers);
+// };
 
 /* APPROVE SELLER */
 export const approveSeller = async (req, res) => {
-  await User.findByIdAndUpdate(req.params.id, { approved: true });
-  res.json({ message: "Seller approved" });
+  const user = await User.findByIdAndUpdate(
+    req.params.id,
+    { role: "SELLER", approved: true },
+    { new: true }
+  );
+
+  res.json(user);
 };
 
 /* GET ALL PRODUCTS */
@@ -85,3 +90,19 @@ export const updateOrderStatus = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+/* 👥 GET ALL USERS */
+export const getSellers = async (req, res) => {
+  try {
+    const users = await User.find({
+      role: { $ne: "ADMIN" }, // 🚫 exclude admin
+    }).select("-password");
+
+    res.json(users);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+/* ✅ APPROVE & PROMOTE USER TO SELLER */
+

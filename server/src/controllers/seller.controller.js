@@ -1,5 +1,6 @@
 import Product from "../models/product.model.js";
 import Order from "../models/order.model.js";
+import mongoose from "mongoose";
 
 /* ADD PRODUCT */
 export const addProduct = async (req, res) => {
@@ -51,4 +52,26 @@ export const deleteProduct = async (req, res) => {
   });
 
   res.json({ message: "Product deleted" });
+};
+
+export const getSellerProductById = async (req, res) => {
+  const { id } = req.params;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "Invalid product id" });
+  }
+
+  try {
+    const product = await Product.findById(id);
+
+    if (!product) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    res.json(product);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };

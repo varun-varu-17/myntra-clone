@@ -169,6 +169,30 @@ export default function Navbar() {
               </MenuItem>
             )}
 
+            {role === "ADMIN" && (
+              <MenuItem
+                onClick={() => {
+                  navigate("/admin/sellers");
+                  handleClose();
+                }}
+              >
+                Admin Sellers
+              </MenuItem>
+            )}
+
+            {role === "ADMIN" && (
+              <MenuItem
+                onClick={() => {
+                  navigate("/admin/products");
+                  handleClose();
+                }}
+              >
+                Admin Products
+              </MenuItem>
+            )}
+
+            
+
             {role === "SELLER" && (
               <MenuItem
                 onClick={() => {

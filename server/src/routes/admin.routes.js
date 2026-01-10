@@ -24,14 +24,14 @@ router.get(
 
 /* 👤 SELLERS */
 router.get(
-  "/sellers",
+  "/users",
   protect,
   authorize("ADMIN"),
   getSellers
 );
 
 router.put(
-  "/sellers/:id/approve",
+  "/users/:id/approve",
   protect,
   authorize("ADMIN"),
   approveSeller
